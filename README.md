@@ -1,27 +1,24 @@
 # locomo_gen
 
-Synthetic benchmark generation pipeline based on [LoCoMo](https://github.com/nikiniki1/locomo).
-Generates long-term conversation scenarios with QA pairs for evaluating memory systems.
+Пайплайн генерации синтетических бенчмарков на основе [LoCoMo](https://github.com/nikiniki1/locomo).
+Генерирует сценарии долгосрочных диалогов с QA-парами для оценки систем памяти.
 
-## What was changed vs original
+## Что изменено относительно оригинала
 
-- **GigaChat compatibility** (`--no-structured-output` flag): routes generation through plain-text
-  fallback for models that don't support OpenAI structured output
-- **Batched QA generation** (`generation/stages/qa.py`): generates QA per-session instead of one
-  large call; prevents truncation on models with limited output tokens
-- **Stall protection** (`generation/services/event_service.py`): breaks infinite loops when a model
-  returns unparseable output; ID sanitization for non-standard responses
-- **Safe parse** (`generation/stages/qa.py`): returns empty result instead of raising on parse errors
-- **`locomo_to_spade.py`**: converts generated benchmark JSON to YAML scenario format used by spade-llm bench
+- **Поддержка GigaChat** (`--no-structured-output`): переключает генерацию на текстовый fallback для моделей без поддержки OpenAI structured output
+- **Батчевая генерация QA** (`generation/stages/qa.py`): генерирует вопросы по сессиям поочерёдно вместо одного большого вызова — предотвращает обрезание ответа у моделей с ограниченным output
+- **Защита от зависания** (`generation/services/event_service.py`): прерывает бесконечный цикл, если модель возвращает непарсируемый ответ; санитизация ID для нестандартных форматов
+- **Безопасный парсинг** (`generation/stages/qa.py`): возвращает пустой результат вместо исключения при ошибке парсинга
+- **`locomo_to_spade.py`**: конвертирует сгенерированный benchmark JSON в YAML-формат для [spade-llm bench](https://github.com/AKBAPEL/spade-llm)
 
-## Setup
+## Установка
 
 ```bash
-cp .env.example .env  # fill in your API key and base URL
+cp .env.example .env  # заполнить API-ключ и base URL
 pip install -r requirements.txt
 ```
 
-## Generate scenarios
+## Генерация сценариев
 
 ```bash
 python generate_benchmark.py \
@@ -33,14 +30,14 @@ python generate_benchmark.py \
   --qa-per-sample 24 \
   --model openai/gpt-4o
 
-# For GigaChat or other models without structured output:
+# Для GigaChat и других моделей без structured output:
 python generate_benchmark.py ... --no-structured-output
 ```
 
-## Convert to spade-llm format
+## Конвертация в формат spade-llm
 
 ```bash
 python locomo_to_spade.py outputs/my_run/benchmark.json --out-dir ../locomo_scenarios/
 ```
 
-Generated `outputs/` are gitignored. See `env.example` for required environment variables.
+Папка `outputs/` добавлена в `.gitignore`. Необходимые переменные окружения — в `env.example`.
